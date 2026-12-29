@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ED Wait-Time Prediction | Laith Abuhannun</title>
+<meta name="description" content="Using a small local AI model to help predict emergency department wait times.">
+<style>
+:root{--ink:#1d2733;--mute:#566372;--line:#dde3e9;--blue:#2563a8;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:820px;margin:0 auto;padding:56px 20px 72px}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:1.45rem;margin:52px 0 10px;letter-spacing:-.01em}p{margin:0 0 14px;max-width:66ch}
+.lead{font-size:1.2rem;color:var(--mute)}a{color:var(--blue)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.links a{padding:10px 18px;border-radius:8px;border:1px solid var(--blue);text-decoration:none;font-weight:600}
+.links a:first-child{background:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:40px 0 0}
+.stats div{background:#fff;padding:20px}.stats b{display:block;font-size:1.75rem;line-height:1.2}.stats span{color:var(--mute);font-size:.95rem}
+figure{margin:22px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+figure img{width:100%;height:auto;display:block}figcaption{font-weight:600;margin-bottom:14px}
+li{margin-bottom:8px;max-width:64ch}.note{border-top:1px solid var(--line);margin-top:52px;padding-top:22px;color:var(--mute);font-size:.97rem}
+</style></head><body><main>
+<h1>Predicting emergency department wait times</h1>
+<p class="lead">Can a small AI model read why a patient came to hospital and help predict how long they will wait?</p>
+<p>By Laith Abuhannun. UTS capstone project, 2026, done in a team of six. This page covers the part I worked on: the AI urgency score and testing it in the wait time model.</p>
+<div class="links"><a href="https://github.com/LaithAbuhannun/ed-wait-time">See the code</a><a href="https://laithabuhannun.github.io/">My portfolio</a></div>
+<div class="stats"><div><b>118,385</b><span>de-identified visits</span></div><div><b>10,750</b><span>different complaints scored</span></div><div><b>3rd</b><span>most useful feature was the AI score</span></div><div><b>26 min</b><span>average error of the best model</span></div></div>
+<h2>Scoring the complaints</h2>
+<p>I used Qwen2.5-3B, a small language model, to score each complaint from 1 (most urgent) to 5 (least urgent). It ran locally, so no patient text went to an outside service.</p>
+<p>The first version gave almost everyone a 3, which was no help. I rewrote the prompt with clear examples, scored fewer at a time and asked for a short reason each time.</p>
+<figure><figcaption>Share of visits given each score</figcaption><img src="charts/score_spread.svg" alt="With the first prompt 86% of visits were scored 3. With the improved prompt it was 34%, with 39% scored 2 and 10% scored 1."></figure>
+<h2>Checking the scores against real waits</h2>
+<p>The most urgent group was seen fastest. But after that the wait didn't rise steadily, and the middle group waited longest. The match between the AI score and real waits was weak (Spearman 0.195), so the score is a hint, not a triage tool.</p>
+<figure><figcaption>Median wait by AI urgency score</figcaption><img src="charts/median_wait.svg" alt="Median wait: score 1, 15 minutes. Score 2, 21. Score 3, 29. Score 4, 26. Score 5, 20."></figure>
+<h2>Using the score in a model</h2>
+<p>I compared Ridge, XGBoost and a neural network. XGBoost did best, with an average error of about 26 minutes and an R² of 0.20 on unseen visits. How the patient arrived mattered most by far.</p>
+<figure><figcaption>Top four features in the final model, by importance</figcaption><img src="charts/feature_importance.svg" alt="How they arrived 75%, nurse triage level 8%, AI urgency score 3%, arrival month 1.5%."></figure>
+<h2>What I learned</h2>
+<ul><li>One number loses detail. Using the full complaint text did better, with an R² of 0.28.</li><li>Waits also depend on things this data doesn't show, like how many staff and beds were free.</li><li>Checking an AI score against real results matters more than how sensible it looks.</li></ul>
+<h2>Limits</h2>
+<ul><li>An R² of 0.20 is low. This is a research project, not something to use on real patients.</li><li>Some inputs, such as hospital length of stay, are only known after arrival. A live version would have to leave them out, so its results could be lower.</li><li>The data comes from one hospital.</li></ul>
+<p class="note">Data: <a href="https://physionet.org/content/mc-med/">MC-MED on PhysioNet</a>. It needs approved access and can't be shared, so no patient data is on this page or in the code.</p>
+</main></body></html>

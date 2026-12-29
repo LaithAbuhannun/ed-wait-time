@@ -1,0 +1,7 @@
+data/
+*.csv
+*.xlsx
+*.xls
+*.parquet
+.DS_Store
+.ipynb_checkpoints/
