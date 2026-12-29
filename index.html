@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ED Wait-Time Prediction | Laith Abuhannun</title>
-<meta name="description" content="Using a small local AI model to help predict emergency department wait times.">
+<meta name="description" content="Using a small open AI model to help predict emergency department wait times.">
 <style>
 :root{--ink:#1d2733;--mute:#566372;--line:#dde3e9;--blue:#2563a8;--bg:#f6f8fa}
 *{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
@@ -24,7 +24,7 @@ li{margin-bottom:8px;max-width:64ch}.note{border-top:1px solid var(--line);margi
 <div class="links"><a href="https://github.com/LaithAbuhannun/ed-wait-time">See the code</a><a href="https://laithabuhannun.github.io/">My portfolio</a></div>
 <div class="stats"><div><b>118,385</b><span>de-identified visits</span></div><div><b>10,750</b><span>different complaints scored</span></div><div><b>3rd</b><span>most useful feature was the AI score</span></div><div><b>26 min</b><span>average error of the best model</span></div></div>
 <h2>Scoring the complaints</h2>
-<p>I used Qwen2.5-3B, a small language model, to score each complaint from 1 (most urgent) to 5 (least urgent). It ran locally, so no patient text went to an outside service.</p>
+<p>I used Qwen2.5-3B, a small language model, to score each complaint from 1 (most urgent) to 5 (least urgent). It's an open model that I ran on a Google Colab GPU, instead of using a paid AI API.</p>
 <p>The first version gave almost everyone a 3, which was no help. I rewrote the prompt with clear examples, scored fewer at a time and asked for a short reason each time.</p>
 <figure><figcaption>Share of visits given each score</figcaption><img src="charts/score_spread.svg" alt="With the first prompt 86% of visits were scored 3. With the improved prompt it was 34%, with 39% scored 2 and 10% scored 1."></figure>
 <h2>Checking the scores against real waits</h2>

@@ -8,7 +8,7 @@ I tested this on 118,385 de-identified emergency department visits. This was a U
 
 ## What I did
 
-1. Used Qwen2.5-3B, a small language model running locally, to score 10,750 different complaints from 1 (most urgent) to 5 (least urgent).
+1. Used Qwen2.5-3B, a small open language model run on a Colab GPU, to score 10,750 different complaints from 1 (most urgent) to 5 (least urgent).
 2. Found the first version gave almost everyone a 3, so I rewrote the prompt with examples and smaller batches.
 3. Checked the scores against how long patients really waited.
 4. Added the score to a wait time model and compared Ridge, XGBoost and a neural network.
